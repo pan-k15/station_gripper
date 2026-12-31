@@ -1,0 +1,20 @@
+# colcon, if built from inside this folder
+build/
+install/
+log/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# datasets and training runs
+datasets/
+runs/
+
+# model weights, except the trained item detector
+*.pt
+*.onnx
+*.engine
+!robot_manipulation/models/items.pt
