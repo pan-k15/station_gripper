@@ -1,0 +1,11 @@
+# ChArUco board of the hand-eye calibration. Measure the printed squares and correct the sizes here.
+/**:
+  ros__parameters:
+    squares: [7, 5]
+    square_size: 0.040          # m
+    marker_size: 0.030
+    dictionary: DICT_5X5_100
+    min_corners: 8              # of 24
+    max_error: 1.0              # px; more means wrong sizes above, a bent board or a wrong lens model
+    camera_frame: calibration_camera
+    board_frame: charuco_board

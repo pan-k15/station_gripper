@@ -1,0 +1,9 @@
+item_detector:
+  ros__parameters:
+    weights: models/items.pt    # in the share folder of robot_manipulation
+    device: ""                  # "" picks the GPU if there is one; or cpu, 0
+    confidence: 0.5
+    image_size: 640
+    min_patch: 0.06
+    plane_tolerance: 0.002
+    hand_eye: ""                # config/hand_eye.yaml after the calibration; "" uses the URDF

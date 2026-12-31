@@ -1,0 +1,11 @@
+# Speeds for first bring-up: J1-J3 60 deg/s, J4-J6 120 deg/s. Accelerations are chosen, not from CAD.
+default_velocity_scaling_factor: 1.0
+default_acceleration_scaling_factor: 1.0
+joint_limits:
+  joint1: {has_velocity_limits: true, max_velocity: 1.047198, has_acceleration_limits: true, max_acceleration: 2.0}
+  joint2: {has_velocity_limits: true, max_velocity: 1.047198, has_acceleration_limits: true, max_acceleration: 2.0}
+  joint3: {has_velocity_limits: true, max_velocity: 1.047198, has_acceleration_limits: true, max_acceleration: 2.0}
+  joint4: {has_velocity_limits: true, max_velocity: 2.094395, has_acceleration_limits: true, max_acceleration: 4.0}
+  joint5: {has_velocity_limits: true, max_velocity: 2.094395, has_acceleration_limits: true, max_acceleration: 4.0}
+  joint6: {has_velocity_limits: true, max_velocity: 2.094395, has_acceleration_limits: true, max_acceleration: 4.0}
+cartesian_limits: {max_trans_vel: 0.5, max_trans_acc: 1.5, max_trans_dec: -1.5, max_rot_vel: 1.57}

@@ -1,0 +1,10 @@
+# Find the best suction pose for one item of a class in the current wrist camera view.
+string item_class
+---
+bool success
+string message                  # reason when success is false
+# Centre of the largest flat patch. z points out of the item, towards the gripper.
+geometry_msgs/PoseStamped suction_pose
+float32 confidence              # detector score, 0 to 1
+float32 patch_length            # sides of the flat patch, m
+float32 patch_width

@@ -1,0 +1,151 @@
+<?xml version="1.0"?>
+<!-- The station without the arm. The launch file turns this into SDF, with the sizes of station.yaml. -->
+<sdf version="1.9" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="station" default=""/>
+  <xacro:property name="s" value="${xacro.load_yaml('$(arg station)')}"/>
+  <xacro:property name="conveyor" value="${s['conveyor']}"/>
+  <xacro:property name="outbound" value="${s['outbound']}"/>
+  <xacro:property name="tote" value="${s['tote']}"/>
+  <xacro:property name="curtains" value="${s['light_curtains']}"/>
+
+  <xacro:macro name="material" params="rgb">
+    <material><ambient>${rgb} 1</ambient><diffuse>${rgb} 1</diffuse><specular>0.1 0.1 0.1 1</specular></material>
+  </xacro:macro>
+  <xacro:macro name="solid" params="name pose size rgb">
+    <visual name="${name}">
+      <pose>${pose}</pose><geometry><box><size>${size}</size></box></geometry><xacro:material rgb="${rgb}"/>
+    </visual>
+    <collision name="${name}_collision"><pose>${pose}</pose><geometry><box><size>${size}</size></box></geometry></collision>
+  </xacro:macro>
+  <xacro:macro name="leg" params="name x y h">
+    <visual name="${name}">
+      <pose>${x} ${y} ${h / 2} 0 0 0</pose><geometry><box><size>0.04 0.04 ${h}</size></box></geometry>
+      <xacro:material rgb="0.8 0.82 0.84"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- A lidar halfway up the first post looks along the curtain. Its fan lies in the curtain plane. -->
+  <xacro:macro name="light_curtain" params="name line">
+    <xacro:property name="dx" value="${line['to'][0] - line['from'][0]}"/>
+    <xacro:property name="dy" value="${line['to'][1] - line['from'][1]}"/>
+    <model name="light_curtain_${name}">
+      <static>true</static>
+      <pose>${line['from'][0]} ${line['from'][1]} 0 0 0 ${atan2(dy, dx)}</pose>
+      <link name="link">
+        <xacro:solid name="post" pose="0 0 ${curtains['height'] / 2} 0 0 0" rgb="0.95 0.76 0.0"
+            size="${curtains['post']} ${curtains['post']} ${curtains['height']}"/>
+        <sensor name="beam" type="gpu_lidar">
+          <pose>${curtains['post'] / 2 + 0.005} 0 ${curtains['height'] / 2} ${pi / 2} 0 0</pose>
+          <topic>light_curtain/${name}/scan</topic>
+          <update_rate>50</update_rate>
+          <lidar>
+            <scan>
+              <horizontal><samples>120</samples><resolution>1</resolution><min_angle>-1.2</min_angle><max_angle>1.2</max_angle></horizontal>
+              <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical>
+            </scan>
+            <range><min>0.02</min><max>3.0</max><resolution>0.001</resolution></range>
+          </lidar>
+        </sensor>
+      </link>
+    </model>
+  </xacro:macro>
+
+  <world name="pick_station">
+    <physics name="2ms" type="dart">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <scene><ambient>0.5 0.5 0.5 1</ambient><background>0.75 0.8 0.85 1</background><shadows>true</shadows></scene>
+    <light type="directional" name="ceiling">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 4 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse><specular>0.1 0.1 0.1 1</specular>
+      <direction>-0.15 0.1 -1</direction>
+    </light>
+
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="floor_collision"><geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry></collision>
+        <visual name="floor"><geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry><xacro:material rgb="0.6 0.6 0.6"/></visual>
+      </link>
+    </model>
+
+    <model name="conveyor">
+      <static>true</static>
+      <pose>${conveyor['center'][0]} ${conveyor['center'][1]} 0 0 0 ${pi / 2}</pose>
+      <!-- the track runs along the X axis of its link, so the model is turned: X here is Y in the world -->
+      <link name="belt">
+        <collision name="belt_collision">
+          <pose>0 0 ${conveyor['top'] - 0.025} 0 0 0</pose>
+          <geometry><box><size>${conveyor['size'][1]} ${conveyor['belt_width']} 0.05</size></box></geometry>
+          <surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction></surface>
+        </collision>
+        <visual name="belt">
+          <pose>0 0 ${conveyor['top'] - 0.025} 0 0 0</pose>
+          <geometry><box><size>${conveyor['size'][1]} ${conveyor['belt_width']} 0.05</size></box></geometry>
+          <xacro:material rgb="0.15 0.15 0.16"/>
+        </visual>
+      </link>
+      <link name="frame">
+        <xacro:property name="rail" value="${(conveyor['size'][0] - conveyor['belt_width']) / 2 - 0.003}"/>
+        <xacro:property name="rail_y" value="${(conveyor['size'][0] - rail) / 2}"/>
+        <xacro:solid name="rail_near" pose="0 ${rail_y} ${conveyor['top'] - 0.0575} 0 0 0" size="${conveyor['size'][1]} ${rail} 0.105" rgb="0.8 0.82 0.84"/>
+        <xacro:solid name="rail_far" pose="0 ${-rail_y} ${conveyor['top'] - 0.0575} 0 0 0" size="${conveyor['size'][1]} ${rail} 0.105" rgb="0.8 0.82 0.84"/>
+        <xacro:solid name="end_stop" pose="${conveyor['stop_y'] - conveyor['center'][1] + 0.003} 0 ${conveyor['top'] + 0.031} 0 0 0" size="0.006 0.38 0.06" rgb="0.8 0.82 0.84"/>
+        <xacro:property name="legs_h" value="${conveyor['top'] - 0.11}"/>
+        <xacro:leg name="leg1" x="0.48" y="${rail_y}" h="${legs_h}"/>
+        <xacro:leg name="leg2" x="0.48" y="${-rail_y}" h="${legs_h}"/>
+        <xacro:leg name="leg3" x="-0.48" y="${rail_y}" h="${legs_h}"/>
+        <xacro:leg name="leg4" x="-0.48" y="${-rail_y}" h="${legs_h}"/>
+      </link>
+      <plugin filename="gz-sim-track-controller-system" name="gz::sim::systems::TrackController">
+        <link>belt</link>
+        <velocity_topic>/conveyor/cmd_vel</velocity_topic>
+      </plugin>
+    </model>
+
+    <model name="outbound_stand">
+      <static>true</static>
+      <pose>${outbound['stand_center'][0]} ${outbound['stand_center'][1]} 0 0 0 0</pose>
+      <link name="link">
+        <xacro:property name="w" value="${outbound['stand_size'][0]}"/>
+        <xacro:property name="d" value="${outbound['stand_size'][1]}"/>
+        <xacro:solid name="top" pose="0 0 ${outbound['top'] - 0.0215} 0 0 0" size="${w} ${d} 0.043" rgb="0.8 0.82 0.84"/>
+        <xacro:leg name="leg1" x="${w / 2 - 0.04}" y="${d / 2 - 0.04}" h="${outbound['top'] - 0.043}"/>
+        <xacro:leg name="leg2" x="${w / 2 - 0.04}" y="${-d / 2 + 0.04}" h="${outbound['top'] - 0.043}"/>
+        <xacro:leg name="leg3" x="${-w / 2 + 0.04}" y="${d / 2 - 0.04}" h="${outbound['top'] - 0.043}"/>
+        <xacro:leg name="leg4" x="${-w / 2 + 0.04}" y="${-d / 2 + 0.04}" h="${outbound['top'] - 0.043}"/>
+      </link>
+    </model>
+
+    <!-- long side along X, so that the short side lies in the reach direction -->
+    <model name="tote_out">
+      <static>true</static>
+      <pose>${outbound['center'][0]} ${outbound['center'][1]} ${outbound['top']} 0 0 0</pose>
+      <link name="link">
+        <xacro:property name="t" value="${tote['wall']}"/>
+        <xacro:property name="tx" value="${tote['size'][1]}"/>
+        <xacro:property name="ty" value="${tote['size'][0]}"/>
+        <xacro:property name="tz" value="${tote['size'][2]}"/>
+        <xacro:solid name="floor" pose="0 0 ${t / 2} 0 0 0" size="${tx} ${ty} ${t}" rgb="0.24 0.5 0.77"/>
+        <xacro:solid name="wall_x0" pose="${-(tx - t) / 2} 0 ${tz / 2} 0 0 0" size="${t} ${ty} ${tz}" rgb="0.24 0.5 0.77"/>
+        <xacro:solid name="wall_x1" pose="${(tx - t) / 2} 0 ${tz / 2} 0 0 0" size="${t} ${ty} ${tz}" rgb="0.24 0.5 0.77"/>
+        <xacro:solid name="wall_y0" pose="0 ${-(ty - t) / 2} ${tz / 2} 0 0 0" size="${tx} ${t} ${tz}" rgb="0.24 0.5 0.77"/>
+        <xacro:solid name="wall_y1" pose="0 ${(ty - t) / 2} ${tz / 2} 0 0 0" size="${tx} ${t} ${tz}" rgb="0.24 0.5 0.77"/>
+      </link>
+    </model>
+
+    <xacro:light_curtain name="left" line="${curtains['left']}"/>
+    <xacro:light_curtain name="right" line="${curtains['right']}"/>
+    <model name="light_curtain_corner">
+      <static>true</static>
+      <pose>${curtains['left']['to'][0]} ${curtains['left']['to'][1]} ${curtains['height'] / 2} 0 0 0</pose>
+      <link name="link"><xacro:solid name="post" pose="0 0 0 0 0 0" size="${curtains['post']} ${curtains['post']} ${curtains['height']}" rgb="0.95 0.76 0.0"/></link>
+    </model>
+  </world>
+</sdf>

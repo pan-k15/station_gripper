@@ -1,0 +1,7 @@
+<library path="robot_arm_hardware">
+  <class name="robot_arm_hardware/StationArmSystem"
+         type="robot_arm_hardware::StationArmSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Station Arm on a mock bus or on SocketCAN, with brakes and gravity feed-forward.</description>
+  </class>
+</library>

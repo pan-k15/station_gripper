@@ -1,0 +1,18 @@
+station_picker:
+  ros__parameters:
+    tote_timeout: 60.0          # s to wait for a tote on the inbound conveyor
+    release_tote: true          # send the tote away after each job; false: /station/release_tote does it
+    release_timeout: 15.0       # s for the tote to leave the pick place
+
+safety_monitor:
+  ros__parameters:
+    rate: 50.0                  # Hz
+    clear_time: 1.0             # s that the light curtains have to be clear
+    ramp_time: 1.0              # s from standstill back to full speed
+    curtain_timeout: 0.5        # s without news from a light curtain count as broken
+    use_curtains: true
+
+mission_api:
+  ros__parameters:
+    host: 127.0.0.1             # this computer only. There is no login: open it to a closed network only
+    port: 8000

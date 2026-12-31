@@ -1,0 +1,22 @@
+# Pick `count` items of one class from the source tote and place them in the target tote.
+
+# Goal
+string SOURCE_INBOUND=inbound
+string TARGET_OUTBOUND=outbound
+string item_class               # box_small | box_medium | bottle_pack | pouch
+uint8 count
+string source "inbound"
+string target "outbound"
+---
+# Result. picked can be lower than count; message then gives the reason.
+uint8 picked
+string message
+---
+# Feedback
+string STATE_WAITING_TOTE=WAITING_TOTE
+string STATE_DETECTING=DETECTING
+string STATE_PICKING=PICKING
+string STATE_PLACING=PLACING
+string STATE_PAUSED_SAFETY=PAUSED_SAFETY
+string state
+uint8 picked_so_far

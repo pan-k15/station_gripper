@@ -1,0 +1,34 @@
+# Station layout, the only place for it: the world, the robot model, the planning scene and the tasks
+# read this file. Metres. Origin on the floor under joint 1, X forward, Z up. Boxes are full sizes.
+pedestal:
+  size: [0.30, 0.30]
+  height: 0.75                # 0.60 in the CAD. 0.75 gives the best collision-free reach into both totes.
+
+tote:
+  size: [0.40, 0.60, 0.30]    # short side, long side, height, outside
+  wall: 0.003
+  mass: 2.0
+
+conveyor:                     # runs along Y. Totes enter from -Y and leave the same way.
+  center: [0.50, 0.0]
+  size: [0.45, 1.20]
+  belt_width: 0.392
+  top: 0.65
+  stop_y: 0.278               # end stop that the tote runs against
+  speed: 0.15
+
+inbound:                      # tote centre, short side along X (the reach direction)
+  entry: [0.50, -0.30]
+  pick: [0.50, -0.022]        # against the end stop
+
+outbound:                     # tote centre, short side along Y (the reach direction)
+  center: [0.0, 0.50]
+  stand_size: [0.576, 0.408]
+  stand_center: [-0.018, 0.50]
+  top: 0.65
+
+light_curtains:               # vertical planes between two posts, on the open sides -X and -Y
+  height: 1.40
+  post: 0.04
+  left: {from: [-1.0, 0.82], to: [-1.0, -1.0]}
+  right: {from: [0.82, -1.0], to: [-1.0, -1.0]}

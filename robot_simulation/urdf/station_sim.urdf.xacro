@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<!-- The arm on its pedestal, with ros2_control for one hardware mode: sim, mock or real. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="station_arm">
+  <xacro:arg name="hardware" default="sim"/>
+  <xacro:arg name="can_interface" default=""/>
+  <xacro:property name="hardware" value="$(arg hardware)"/>
+  <xacro:property name="station" value="${xacro.load_yaml('$(find robot_simulation)/config/station.yaml')}"/>
+  <xacro:property name="pedestal" value="${station['pedestal']}"/>
+
+  <xacro:include filename="$(find arm_station_description)/urdf/station_arm.urdf"/>
+
+  <link name="world"/>
+  <link name="pedestal">
+    <visual>
+      <origin xyz="0 0 ${pedestal['height'] / 2}"/>
+      <geometry><box size="${pedestal['size'][0]} ${pedestal['size'][1]} ${pedestal['height']}"/></geometry>
+      <material name="pedestal_grey"><color rgba="0.35 0.38 0.42 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${pedestal['height'] / 2}"/>
+      <geometry><box size="${pedestal['size'][0]} ${pedestal['size'][1]} ${pedestal['height']}"/></geometry>
+    </collision>
+  </link>
+  <joint name="pedestal_joint" type="fixed">
+    <parent link="world"/>
+    <child link="pedestal"/>
+  </joint>
+  <joint name="base_joint" type="fixed">
+    <parent link="pedestal"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${pedestal['height']}"/>
+  </joint>
+
+  <!-- The link2 collision of the description leaves up to 20 mm of the mesh uncovered, on the side of
+       the forearm. This box closes the gap to 7.5 mm, what the description accepts for the stop pins. -->
+  <link name="link2_guard">
+    <collision>
+      <origin xyz="0 0.078 0.184"/>
+      <geometry><box size="0.08 0.06 0.268"/></geometry>
+    </collision>
+  </link>
+  <joint name="link2_guard_joint" type="fixed">
+    <parent link="link2"/>
+    <child link="link2_guard"/>
+  </joint>
+
+  <xacro:if value="${hardware == 'sim'}">
+    <ros2_control name="station_arm" type="system">
+      <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+      <xacro:include filename="$(find robot_arm_hardware)/urdf/station_arm.ros2_control.xacro"/>
+      <xacro:station_arm_joints/>
+    </ros2_control>
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(find robot_simulation)/config/controllers.yaml</parameters>
+      </plugin>
+      <plugin filename="robot_simulation_vacuum" name="robot_simulation::VacuumJoint">
+        <parent_link>link6</parent_link>
+      </plugin>
+    </gazebo>
+    <gazebo reference="wrist_camera">
+      <sensor name="wrist_camera" type="rgbd_camera">
+        <topic>wrist_camera</topic>
+        <update_rate>10</update_rate>
+        <gz_frame_id>wrist_camera_optical_frame</gz_frame_id>
+        <camera>
+          <optical_frame_id>wrist_camera_optical_frame</optical_frame_id>
+          <horizontal_fov>1.2</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.05</near><far>3.0</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+  <xacro:unless value="${hardware == 'sim'}">
+    <xacro:if value="${hardware not in ('mock', 'real')}">${xacro.fatal('hardware must be sim, mock or real')}</xacro:if>
+    <xacro:include filename="$(find robot_arm_hardware)/urdf/station_arm.ros2_control.xacro"/>
+    <xacro:station_arm_ros2_control bus="${'mock' if hardware == 'mock' else 'template'}" can_interface="$(arg can_interface)"/>
+  </xacro:unless>
+</robot>

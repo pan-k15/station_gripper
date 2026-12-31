@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<robot name="station_arm">
+  <group name="arm">
+    <chain base_link="base_link" tip_link="suction_tcp"/>
+  </group>
+  <group name="gripper">
+    <link name="gripper_link"/>
+    <link name="suction_cups"/>
+    <link name="suction_tcp"/>
+  </group>
+  <end_effector name="suction_tcp" parent_link="link6" group="gripper"/>
+  <!-- home and above_outbound have the tool pointing down. scan_inbound sees the tops of all
+       items over the rim of the inbound tote (13 mm to spare) and 33 px from the image edge; J5 does not
+       allow that straight from above, so the camera is tilted by 25 deg. stow is folded over the pedestal. -->
+  <group_state name="home" group="arm">
+    <joint name="joint1" value="0"/>
+    <joint name="joint2" value="0.145"/>
+    <joint name="joint3" value="1.378"/>
+    <joint name="joint4" value="0"/>
+    <joint name="joint5" value="1.619"/>
+    <joint name="joint6" value="0"/>
+  </group_state>
+  <group_state name="scan_inbound" group="arm">
+    <joint name="joint1" value="0.112"/>
+    <joint name="joint2" value="0.094"/>
+    <joint name="joint3" value="0.56"/>
+    <joint name="joint4" value="0.088"/>
+    <joint name="joint5" value="2.05"/>
+    <joint name="joint6" value="0"/>
+  </group_state>
+  <group_state name="above_outbound" group="arm">
+    <joint name="joint1" value="1.5708"/>
+    <joint name="joint2" value="0.2019"/>
+    <joint name="joint3" value="1.368"/>
+    <joint name="joint4" value="0"/>
+    <joint name="joint5" value="1.5717"/>
+    <joint name="joint6" value="0"/>
+  </group_state>
+  <group_state name="stow" group="arm">
+    <joint name="joint1" value="0"/>
+    <joint name="joint2" value="-0.9"/>
+    <joint name="joint3" value="2.4"/>
+    <joint name="joint4" value="0"/>
+    <joint name="joint5" value="0"/>
+    <joint name="joint6" value="0"/>
+  </group_state>
+  <!-- from collisions_updater, 100000 samples -->
+  <disable_collisions link1="base_link" link2="link1" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="link2" reason="Never"/>
+  <disable_collisions link1="base_link" link2="pedestal" reason="Adjacent"/>
+  <disable_collisions link1="flange" link2="gripper_link" reason="Adjacent"/>
+  <disable_collisions link1="flange" link2="link2" reason="Never"/>
+  <disable_collisions link1="flange" link2="link2_guard" reason="Never"/>
+  <disable_collisions link1="flange" link2="link3" reason="Never"/>
+  <disable_collisions link1="flange" link2="link4" reason="Never"/>
+  <disable_collisions link1="flange" link2="link5" reason="Never"/>
+  <disable_collisions link1="flange" link2="link6" reason="Adjacent"/>
+  <disable_collisions link1="flange" link2="suction_cups" reason="Never"/>
+  <disable_collisions link1="flange" link2="wrist_camera" reason="Never"/>
+  <disable_collisions link1="gripper_link" link2="link3" reason="Never"/>
+  <disable_collisions link1="gripper_link" link2="link4" reason="Never"/>
+  <disable_collisions link1="gripper_link" link2="link5" reason="Never"/>
+  <disable_collisions link1="gripper_link" link2="link6" reason="Never"/>
+  <disable_collisions link1="gripper_link" link2="suction_cups" reason="Adjacent"/>
+  <disable_collisions link1="gripper_link" link2="wrist_camera" reason="Never"/>
+  <disable_collisions link1="link1" link2="link2" reason="Adjacent"/>
+  <disable_collisions link1="link1" link2="link3" reason="Never"/>
+  <disable_collisions link1="link1" link2="link4" reason="Never"/>
+  <disable_collisions link1="link1" link2="pedestal" reason="Never"/>
+  <disable_collisions link1="link2" link2="link2_guard" reason="Adjacent"/>
+  <disable_collisions link1="link2" link2="link3" reason="Adjacent"/>
+  <disable_collisions link1="link2" link2="link4" reason="Never"/>
+  <disable_collisions link1="link2" link2="link5" reason="Never"/>
+  <disable_collisions link1="link2" link2="link6" reason="Never"/>
+  <disable_collisions link1="link2" link2="pedestal" reason="Never"/>
+  <disable_collisions link1="link2_guard" link2="link3" reason="Never"/>
+  <disable_collisions link1="link2_guard" link2="link4" reason="Never"/>
+  <disable_collisions link1="link2_guard" link2="link5" reason="Never"/>
+  <disable_collisions link1="link2_guard" link2="link6" reason="Never"/>
+  <disable_collisions link1="link3" link2="link4" reason="Adjacent"/>
+  <disable_collisions link1="link3" link2="link5" reason="Never"/>
+  <disable_collisions link1="link3" link2="link6" reason="Never"/>
+  <disable_collisions link1="link3" link2="suction_cups" reason="Never"/>
+  <disable_collisions link1="link3" link2="wrist_camera" reason="Never"/>
+  <disable_collisions link1="link4" link2="link5" reason="Adjacent"/>
+  <disable_collisions link1="link4" link2="link6" reason="Never"/>
+  <disable_collisions link1="link4" link2="suction_cups" reason="Never"/>
+  <disable_collisions link1="link4" link2="wrist_camera" reason="Never"/>
+  <disable_collisions link1="link5" link2="link6" reason="Adjacent"/>
+  <disable_collisions link1="link5" link2="suction_cups" reason="Never"/>
+  <disable_collisions link1="link5" link2="wrist_camera" reason="Adjacent"/>
+  <disable_collisions link1="link6" link2="suction_cups" reason="Never"/>
+  <disable_collisions link1="link6" link2="wrist_camera" reason="Never"/>
+  <disable_collisions link1="suction_cups" link2="wrist_camera" reason="Never"/>
+</robot>

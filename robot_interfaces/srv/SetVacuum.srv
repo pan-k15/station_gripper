@@ -1,0 +1,9 @@
+# Switch the vacuum valves. Returns once the valves are commanded, not once an item is gripped:
+# watch VacuumState.gripped for that.
+uint8 OFF=0                     # both valves closed
+uint8 GRIP=1                    # vacuum valve open, release valve closed
+uint8 RELEASE=2                 # vacuum valve closed, release valve pulsed, then OFF
+uint8 command
+---
+bool success
+string message

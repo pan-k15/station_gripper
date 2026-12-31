@@ -1,0 +1,13 @@
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+moveit_simple_controller_manager:
+  controller_names: [arm_controller]
+  arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints: [joint1, joint2, joint3, joint4, joint5, joint6]
+trajectory_execution:
+  # A broken light curtain may hold the arm for any time (/speed_scaling), so no time limit here.
+  # The controller itself watches the path and goal tolerances.
+  execution_duration_monitoring: false
+  allowed_start_tolerance: 0.02

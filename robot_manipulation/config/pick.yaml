@@ -1,0 +1,19 @@
+# Pick pipeline, read by the node that picks. Metres, seconds, radians.
+/**:
+  ros__parameters:
+    pick:
+      pregrasp: 0.08            # above the item, straight line from there
+      lift: 0.03
+      surface_gap: 0.002        # suction_tcp above the measured top face
+      retry_step: 0.002         # so much deeper at the second attempt
+      place_gap: 0.006          # the item is let go this high above the tote floor
+      grip_timeout: 0.5
+      attempts: 2
+      min_patch: 0.06
+      max_tilt: 0.087
+      settle: 0.3               # at the scan pose, before the image
+      tote_speed: 0.3           # inside the totes, spec limit 0.3
+      approach_speed: 0.1       # last part before the item or the tote floor
+      free_speed: 0.5           # everywhere, spec limit 0.5
+      above_tote: 0.03          # item bottom above the rim before it moves sideways
+      max_stretch: 0.68         # shoulder to wrist centre, 0.70 is the straight arm

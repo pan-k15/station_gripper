@@ -1,0 +1,6 @@
+<library path="robot_manipulation_arm_ik_plugin">
+  <class name="robot_manipulation/ArmIkPlugin" type="robot_manipulation::ArmIkPlugin"
+         base_class_type="kinematics::KinematicsBase">
+    <description>Closed-form inverse kinematics of the Station Arm (spherical wrist).</description>
+  </class>
+</library>

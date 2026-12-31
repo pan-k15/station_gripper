@@ -1,0 +1,69 @@
+# Actuators of the Station Arm. Angles in rad, torques in Nm, times in s, all on the joint side.
+#
+# ASSUMED until the actuator model is known: can_id, gear_ratio, direction, brake_output and the
+# brake times. The limits are the ones in the URDF; the tighter of the two counts.
+can_interface: can0
+feedback_timeout: 0.05        # comms loss, 0.05 at most
+start_timeout: 0.5            # wait for the first feedback on activation
+hold_time: 0.05               # hold torque commanded before the brakes release
+brake_release_time: 0.1       # hold still until the brakes are open
+brake_engage_time: 0.1        # keep the drives on until the brakes are closed
+start_tolerance: 0.035        # how far outside its limits a joint may be on activation
+
+joints:
+  joint1:
+    can_id: 1
+    gear_ratio: 40.0
+    direction: 1
+    zero_offset: 0.0          # joint angle that the drive reports at the zero pose
+    lower: -2.967060
+    upper: 2.967060
+    max_velocity: 1.047198
+    max_effort: 75.0
+  joint2:
+    can_id: 2
+    gear_ratio: 50.0
+    direction: 1
+    zero_offset: 0.0
+    lower: -2.094395
+    upper: 2.094395
+    max_velocity: 1.047198
+    max_effort: 75.0
+    brake_output: 0
+  joint3:
+    can_id: 3
+    gear_ratio: 30.0
+    direction: 1
+    zero_offset: 0.0
+    lower: -2.617994
+    upper: 2.617994
+    max_velocity: 1.047198
+    max_effort: 27.0
+    brake_output: 1
+  joint4:
+    can_id: 4
+    gear_ratio: 50.0
+    direction: 1
+    zero_offset: 0.0
+    lower: -3.141593
+    upper: 3.141593
+    max_velocity: 2.094395
+    max_effort: 8.0
+  joint5:
+    can_id: 5
+    gear_ratio: 50.0
+    direction: 1
+    zero_offset: 0.0
+    lower: -2.094395
+    upper: 2.094395
+    max_velocity: 2.094395
+    max_effort: 8.0
+  joint6:
+    can_id: 6
+    gear_ratio: 20.0
+    direction: 1
+    zero_offset: 0.0
+    lower: -6.283185
+    upper: 6.283185
+    max_velocity: 2.094395
+    max_effort: 4.0
